@@ -1,14 +1,23 @@
 import WebSearchResults from "@/components/WebSearchResults";
 import Link from "next/link";
+import { Suspense } from "react";
 
-export default async function WebSearchPage({searchParams}){
+function WebSearchContent({searchParams}){
     const startIndex = searchParams.start || "1";
+    return (
+        <div className="text-black-500">
+            <WebSearchWrapper searchParams={searchParams} startIndex={startIndex} />
+        </div>
+    )
+}
+
+async function WebSearchWrapper({searchParams, startIndex}){
     await new Promise ((resolve) => setTimeout(resolve, 10000));
     const response = await fetch(`https://www.googleapis.com/customsearch/v1?key=${process.env.API_KEY}&cx=${process.env.CONTEXT_KEY}&q=${searchParams.searchTerms}&start=${startIndex}`);
 
     if (!response.ok) {
-  throw new Error("Something Went Wrong");
-}
+        throw new Error("Something Went Wrong");
+    }
 
     const data = await response.json();
     const results = data.items; 
@@ -28,9 +37,13 @@ export default async function WebSearchPage({searchParams}){
         )
     }
 
+    return <WebSearchResults results={data} />;
+}
+
+export default function WebSearchPage({searchParams}){
     return (
-        <div className="text-black-500">
-            {results && <WebSearchResults results ={data}/>}
-        </div>
+        <Suspense fallback={<div>Loading...</div>}>
+            <WebSearchContent searchParams={searchParams} />
+        </Suspense>
     )
 }
