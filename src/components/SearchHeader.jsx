@@ -4,6 +4,7 @@ import SearchBox from "./SearchBox"
 import {RiSettingsLine} from "react-icons/ri"
 import { TbGridDots } from "react-icons/tb"
 import SearchHeaderOptions from "./SearchHeaderOptions"
+import { Suspense } from "react"
 
 export default function SearchHeader(){
     return(
@@ -21,7 +22,9 @@ export default function SearchHeader(){
                 </Link>
 
                 <div className="flex-1">
-                    <SearchBox/>
+                    <Suspense fallback={<div>Loading search...</div>}>
+                        <SearchBox/>
+                    </Suspense>
                 </div>
 
                 <div className="hidden md:inline-flex space-x-2">
@@ -35,7 +38,9 @@ export default function SearchHeader(){
                 </button>
             </div>
 
-            <SearchHeaderOptions/>
+            <Suspense fallback={<div>Loading options...</div>}>
+                <SearchHeaderOptions/>
+            </Suspense>
             
         </header>
     )
